@@ -5,15 +5,29 @@ import Graph from "./renderers/Graph";
 import Value from "./renderers/Value";
 import Bars from "./renderers/Bars";
 import Text from "./renderers/Text";
+import Tally from "./renderers/Tally";
+import Table from "./renderers/Table";
 import Json from "./renderers/Json";
 
-type Hint = { __viz: string; cells?: unknown; coords?: unknown; adj?: unknown; marks?: Record<string, unknown> };
+type Hint = {
+  __viz: string;
+  cells?: unknown;
+  coords?: unknown;
+  adj?: unknown;
+  marks?: Record<string, unknown>;
+  value?: string;
+  line?: number;
+  data?: unknown;
+  mark?: (string | number)[];
+};
 
 function unwrap(value: unknown): unknown {
   if (typeof value === "object" && value !== null && "__viz" in value) {
     const h = value as Hint;
     if (h.__viz === "grid") return h.cells;
     if (h.__viz === "points") return h.coords;
+    if (h.__viz === "text") return h.value;
+    if (h.__viz === "tally") return h.data;
     return h.adj;
   }
   return value;
@@ -21,8 +35,9 @@ function unwrap(value: unknown): unknown {
 
 export default function Panel({ name, value, prev, history }: { name: string; value: unknown; prev: unknown; history: unknown[] }) {
   const shape = detect(value);
-  const big = shape === "grid" || shape === "graph" || shape === "points";
   const h = typeof value === "object" && value !== null && "__viz" in value ? (value as Hint) : undefined;
+  const big = shape === "grid" || shape === "graph" || shape === "points";
+  const tall = shape === "tally" || (shape === "text" && h !== undefined);
 
   let body: React.ReactNode;
   if (shape === "grid") body = <Grid cells={unwrap(value) as string[]} prev={unwrap(prev) as string[]} marks={h?.marks} />;
@@ -30,11 +45,15 @@ export default function Panel({ name, value, prev, history }: { name: string; va
   else if (shape === "graph") body = <Graph adj={unwrap(value)} />;
   else if (shape === "number") body = <Value value={value as number} history={history} />;
   else if (shape === "bars") body = <Bars values={value as number[]} />;
-  else if (shape === "text") body = <Text value={value as string} />;
+  else if (shape === "tally") body = <Tally data={unwrap(value)} prev={unwrap(prev)} mark={h?.mark ?? []} />;
+  else if (shape === "table") body = <Table rows={value as Record<string, unknown>[]} prev={prev} />;
+  else if (shape === "text") body = <Text value={unwrap(value) as string} numbered={h !== undefined} line={h?.line} />;
   else body = <Json value={value} prev={prev} />;
 
   return (
-    <section className={`glass flex min-h-0 flex-col p-3 ${big ? "md:col-span-2 md:row-span-2" : ""}`}>
+    <section
+      className={`glass flex min-h-0 flex-col p-3 ${big ? "md:col-span-2 md:row-span-2" : tall ? "md:row-span-2" : ""}`}
+    >
       <header className="mb-2 flex items-center gap-2">
         <h3 className="truncate font-mono text-xs font-medium text-frost-100">{name}</h3>
         <span className="rounded-full border border-ink-500/60 bg-ink-800/80 px-1.5 py-px font-mono text-[9px] uppercase tracking-wider text-frost-400">

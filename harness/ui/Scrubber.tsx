@@ -1,4 +1,4 @@
-const SPEEDS = [1, 10, 60, 240, 1000];
+const SPEEDS = [1, 2, 5, 30, 60, 500];
 
 export default function Scrubber({
   count,

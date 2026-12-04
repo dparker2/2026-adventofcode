@@ -27,7 +27,7 @@ self.onmessage = async (e: MessageEvent<RunMsg>) => {
   const t0 = performance.now();
   try {
     const mod = await import(/* @vite-ignore */ `/solutions/day${day}.ts?t=${Date.now()}`);
-    const answer = await mod[`part${part}`](input);
+    const answer = await mod[`part${part}`](input.trimEnd());
     flush();
     post({ type: "done", answer: String(answer), ms: performance.now() - t0 });
   } catch (err) {

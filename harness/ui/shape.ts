@@ -1,4 +1,4 @@
-export type Shape = "grid" | "points" | "graph" | "number" | "bars" | "text" | "json";
+export type Shape = "grid" | "points" | "graph" | "number" | "bars" | "text" | "tally" | "table" | "json";
 
 const coordRe = /^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/;
 
@@ -30,10 +30,39 @@ export function coordList(v: unknown): [number, number][] {
 }
 
 function isGridRows(v: unknown[]): boolean {
+  if (v.length < 2) return false;
   if (!v.every((s) => typeof s === "string")) return false;
   const n = (v[0] as string).length;
   if (n < 2) return false;
   return v.every((s) => (s as string).length === n && !coordRe.test(s as string));
+}
+
+function isCellGrid(v: unknown[]): boolean {
+  if (v.length < 2) return false;
+  if (!v.every(Array.isArray)) return false;
+  const n = (v[0] as unknown[]).length;
+  if (n < 2) return false;
+  if (!v.every((r) => (r as unknown[]).length === n)) return false;
+  const flat = (v as unknown[][]).flat();
+  if (flat.every((c) => typeof c === "number")) return true;
+  if (flat.every((c) => typeof c === "boolean")) return true;
+  return flat.every((c) => typeof c === "string" && (c as string).length === 1);
+}
+
+function isPair(v: unknown): boolean {
+  if (!Array.isArray(v) || v.length !== 2) return false;
+  const k = v[0];
+  return (typeof k === "string" || typeof k === "number") && typeof v[1] === "number";
+}
+
+function isTable(v: unknown[]): boolean {
+  const rows = v.every(
+    (r) => typeof r === "object" && r !== null && !Array.isArray(r) && !(r instanceof Map) && !(r instanceof Set),
+  );
+  if (!rows) return false;
+  const keys = Object.keys(v[0] as object).sort().join("\0");
+  if (keys === "") return false;
+  return v.every((r) => Object.keys(r as object).sort().join("\0") === keys);
 }
 
 export function detect(value: unknown): Shape {
@@ -41,19 +70,20 @@ export function detect(value: unknown): Shape {
     const hint = (value as { __viz: string }).__viz;
     if (hint === "grid") return "grid";
     if (hint === "points") return "points";
+    if (hint === "text") return "text";
+    if (hint === "tally") return "tally";
     return "graph";
   }
   if (typeof value === "number" || typeof value === "bigint") return "number";
   if (typeof value === "string") return "text";
   if (Array.isArray(value)) {
     if (value.length === 0) return "json";
-    if (value.every(isCoord)) return "points";
     if (isGridRows(value)) return "grid";
-    if (value.every(Array.isArray)) {
-      const n = (value[0] as unknown[]).length;
-      if (value.every((r) => (r as unknown[]).length === n)) return "grid";
-    }
+    if (value.every(isCoord)) return "points";
+    if (isCellGrid(value)) return "grid";
+    if (value.every(isPair)) return "tally";
     if (value.every((v) => typeof v === "number")) return "bars";
+    if (isTable(value)) return "table";
     return "json";
   }
   if (value instanceof Set) {
@@ -64,11 +94,14 @@ export function detect(value: unknown): Shape {
     if (value.size === 0) return "json";
     if ([...value.values()].every(Array.isArray)) return "graph";
     if ([...value.keys()].every(isCoord)) return "points";
+    if ([...value.values()].every((v) => typeof v === "number" || typeof v === "bigint")) return "tally";
     return "json";
   }
   if (typeof value === "object" && value !== null) {
     const vals = Object.values(value);
-    if (vals.length > 0 && vals.every(Array.isArray)) return "graph";
+    if (vals.length === 0) return "json";
+    if (vals.every(Array.isArray)) return "graph";
+    if (vals.every((v) => typeof v === "number" || typeof v === "bigint")) return "tally";
     return "json";
   }
   return "json";

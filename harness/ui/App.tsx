@@ -25,7 +25,7 @@ export default function App() {
   const [error, setError] = useState<{ message: string; stack?: string } | null>(null);
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(60);
+  const [speed, setSpeed] = useState(2);
   const [scrubbed, setScrubbed] = useState(false);
   const [stars, setStars] = useState<Record<string, boolean>>({});
 
@@ -131,9 +131,11 @@ export default function App() {
 
   useEffect(() => {
     if (!playing) return;
+    const interval = Math.max(16, 1000 / speed);
+    const step = Math.max(1, Math.round((speed * interval) / 1000));
     const t = setInterval(() => {
-      setIdx((i) => Math.min(i + 1, framesRef.current.length - 1));
-    }, Math.max(16, 1000 / speed));
+      setIdx((i) => Math.min(i + step, framesRef.current.length - 1));
+    }, interval);
     return () => clearInterval(t);
   }, [playing, speed]);
 
@@ -155,12 +157,22 @@ export default function App() {
       }
       if (e.code === "Space") {
         e.preventDefault();
-        setPlaying((p) => !p);
+        togglePlay();
       }
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, []);
+  }, [playing]);
+
+  function togglePlay() {
+    if (playing) {
+      setPlaying(false);
+      return;
+    }
+    setScrubbed(true);
+    setIdx((i) => (i >= framesRef.current.length - 1 ? 0 : i));
+    setPlaying(true);
+  }
 
   const seek = (i: number) => {
     setScrubbed(true);
@@ -269,7 +281,7 @@ export default function App() {
           ) : realEmpty ? (
             <Empty title={`inputs/day${day}.txt is empty`} sub="paste your puzzle input into the file" />
           ) : frames.length === 0 && !running && !error ? (
-            <Empty title="no frames" sub="call frame({ ... }) from your solution to visualize it" />
+            <Empty title="no frames" sub="call snapshot({ ... }) from your solution to visualize it" />
           ) : (
             <div className="grid auto-rows-[170px] grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 [grid-auto-flow:dense]">
               {frame &&
@@ -282,6 +294,7 @@ export default function App() {
                     history={frames.slice(0, idx + 1).map((f) => f.state[k])}
                   />
                 ))}
+              {visibleLogs.length > 0 && (
               <section className="glass flex min-h-0 flex-col p-3">
                 <header className="mb-2 flex items-center gap-2">
                   <h3 className="font-mono text-xs font-medium text-frost-100">log</h3>
@@ -290,7 +303,6 @@ export default function App() {
                   </span>
                 </header>
                 <div className="min-h-0 flex-1 overflow-auto font-mono text-[11px] leading-5">
-                  {visibleLogs.length === 0 && <span className="text-frost-400/50">no logs yet — call log()</span>}
                   {visibleLogs.map((l, i) => (
                     <div key={i} className={Math.min(l.frame, lastIdx) === idx ? "text-gold-300" : "text-frost-300/80"}>
                       {l.line}
@@ -298,6 +310,7 @@ export default function App() {
                   ))}
                 </div>
               </section>
+              )}
             </div>
           )}
         </main>
@@ -311,7 +324,7 @@ export default function App() {
         live={!scrubbed || !running}
         onSeek={seek}
         onStep={step}
-        onToggle={() => setPlaying((p) => !p)}
+        onToggle={togglePlay}
         onSpeed={setSpeed}
         onLive={() => setScrubbed(false)}
       />

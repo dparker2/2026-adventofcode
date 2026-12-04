@@ -1,7 +1,7 @@
 # Advent of Code 2026
 
 Write TypeScript solutions, run them, watch them work. `bun run dev` opens a
-live visualizer — every `frame()` call is recorded and scrubbable.
+live visualizer — every `snapshot()` call is recorded and scrubbable.
 
 ## Setup
 
@@ -22,12 +22,12 @@ bun install
 ## Solution contract
 
 ```ts
-import { frame, grid, log } from "../viz";
+import { snapshot, grid, log } from "../viz";
 
 export const examples = [{ input: `...`, part1: 41, part2: 6 }]; // expected optional
 
 export function part1(input: string) {
-  // ...call frame() / log() as you go...
+  // ...call snapshot() / log() as you go...
   return 42; // number | bigint | string
 }
 
@@ -38,38 +38,43 @@ export function part2(input: string) {
 
 Anything may be missing: a part that isn't exported shows as "not
 implemented"; no `examples` means only the real input. Answers pass when
-`String(answer) === String(expected)`.
+`String(answer) === String(expected)`. `input` always arrives with trailing
+whitespace trimmed (`trimEnd()`), for both examples and real input.
 
 ## viz.ts
 
-- `frame(state)` — snapshot one step. Each key of `state` gets its own panel.
+- `snapshot(state)` — record one step. Each key of `state` gets its own panel.
 - `log(...args)` — appends to the log panel, attached to the next frame.
 - `grid(cells, { marks })` — hint: render as a grid. `marks` maps a name to a
   coord or coord collection, layered on top in distinct colors.
 - `points(coords)` — hint: render as a scatter plot.
 - `graph(adj)` — hint: render as a force-directed graph.
+- `text(value, { line })` — hint: render text with line numbers, highlighting
+  and auto-scrolling to `line` (0-based).
+- `tally(data, { mark })` — hint: render as a tally, with the bars for the keys
+  in `mark` highlighted gold.
 
 Coordinates are `"x,y"` strings, `[x, y]` tuples, or `{ x, y }` objects
-(x = column, y = row). With no UI running (e.g. `bun run solve`), `frame()`
+(x = column, y = row). With no UI running (e.g. `bun run solve`), `snapshot()`
 and `log()` are no-ops.
 
 ## What gets rendered
 
 | Shape you pass                                   | Panel                                        |
 | ------------------------------------------------ | -------------------------------------------- |
-| `string[]` rows or `T[][]` (or `grid()` hint)    | canvas grid — chars, numeric heatmap, booleans; zoom/pan, changed cells glow |
+| `string[]` rows or `T[][]` (or `grid()` hint)    | canvas grid — chars, numeric heatmap, booleans; zoom/pan, changed cells glow. `T[][]` needs ≥2×2 uniform cells |
 | `Set`/array/`Map` keys of coords (`points()`)    | sparse scatter plot, auto-fit                 |
 | `Map` or object of `key → key[]` (`graph()`)     | d3-force graph                                |
+| `Map`/object/`[key, number][]` of `key → number` | tally — horizontal bar chart race, bars slide as ranks change (`tally()` hint marks keys) |
+| array of objects sharing the same keys           | compact table, changed cells highlighted      |
 | `number` / `bigint`                              | big value + sparkline over all frames        |
 | `number[]`                                       | bar chart                                    |
-| `string`                                         | monospace text                               |
+| `string` (`text()` hint adds a line cursor)      | monospace text                               |
 | anything else                                    | collapsible JSON tree, changes highlighted   |
 
 ## Tips
 
-- Call `frame()` sparingly in hot loops — every call is recorded, so
-  `if (i % 100 === 0) frame(...)` keeps things snappy.
-- `solutions/day00.ts` is a small BFS demo showing every renderer — delete it
-  when you're ready.
+- Call `snapshot()` sparingly in hot loops — every call is recorded, so
+  `if (i % 100 === 0) snapshot(...)` keeps things snappy.
 - Put your own helpers in `lib/`; edits to `solutions/`, `inputs/`, and `lib/`
   hot-reload the visualizer without a page refresh.

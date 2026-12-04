@@ -141,6 +141,76 @@ body::before {
   cursor: pointer;
 }
 
+.tally-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  transition: transform 0.25s ease;
+}
+.tally-label {
+  width: 72px;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: #b7d0ee;
+}
+.tally-track {
+  flex: 1;
+}
+.tally-bar {
+  height: 15px;
+  min-width: 2px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #246b4f, #4fae85);
+  transition: width 0.25s ease;
+}
+.tally-mark {
+  background: linear-gradient(90deg, #d9a63b, #f2c14e);
+  box-shadow: 0 0 10px rgba(242, 193, 78, 0.25);
+}
+.tally-val {
+  width: 48px;
+  flex-shrink: 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: #9fc0e8;
+}
+.tally-changed {
+  animation: tally-flash 0.7s ease-out;
+}
+@keyframes tally-flash {
+  from {
+    background: rgba(242, 193, 78, 0.28);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+.txt-line {
+  display: flex;
+}
+.txt-num {
+  width: 32px;
+  flex-shrink: 0;
+  padding-right: 10px;
+  text-align: right;
+  color: rgba(116, 148, 189, 0.45);
+  user-select: none;
+}
+.txt-cur {
+  border-left: 2px solid #d9a63b;
+  background: rgba(217, 166, 59, 0.1);
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

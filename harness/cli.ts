@@ -33,17 +33,17 @@ function cmdNew(day: string): void {
   mkdirSync(join(root, "inputs"), { recursive: true });
   writeFileSync(
     sol,
-    `import { frame } from "../viz";
+    `import { snapshot } from "../viz";
 
 export const examples = [{ input: \`paste example here\`, part1: 0, part2: 0 }];
 
 export function part1(input: string) {
-  frame({ input });
+  snapshot({ input });
   return 0;
 }
 
 export function part2(input: string) {
-  frame({ input });
+  snapshot({ input });
   return 0;
 }
 `,
@@ -84,7 +84,7 @@ async function cmdSolve(day: string, partArg?: string): Promise<void> {
       let got: unknown;
       let err: unknown;
       try {
-        got = await fn(ex.input);
+        got = await fn(ex.input.trimEnd());
       } catch (e) {
         err = e;
       }
@@ -101,7 +101,7 @@ async function cmdSolve(day: string, partArg?: string): Promise<void> {
     if (realInput.trim().length > 0) {
       const t0 = performance.now();
       try {
-        const answer = await fn(realInput);
+        const answer = await fn(realInput.trimEnd());
         const ms = performance.now() - t0;
         console.log(`    real       ${c.gold}→${c.reset} ${c.bold}${String(answer)}${c.reset}  ${c.dim}${ms.toFixed(1)} ms${c.reset}`);
       } catch (e) {

@@ -3,7 +3,9 @@ export type Coord = string | [number, number] | { x: number; y: number };
 export type Hint =
   | { __viz: "grid"; cells: unknown; marks: Record<string, unknown> }
   | { __viz: "points"; coords: unknown }
-  | { __viz: "graph"; adj: unknown };
+  | { __viz: "graph"; adj: unknown }
+  | { __viz: "text"; value: string; line?: number }
+  | { __viz: "tally"; data: unknown; mark: (string | number)[] };
 
 export type SinkEvent =
   | { type: "frame"; state: Record<string, unknown>; logs: string[] }
@@ -15,7 +17,7 @@ function sink(): ((e: SinkEvent) => void) | undefined {
   return (globalThis as { __vizSink?: (e: SinkEvent) => void }).__vizSink;
 }
 
-export function frame(state: Record<string, unknown>): void {
+export function snapshot(state: Record<string, unknown>): void {
   const s = sink();
   if (!s) {
     pendingLogs.length = 0;
@@ -41,6 +43,14 @@ export function points(coords: unknown): Hint {
 
 export function graph(adj: unknown): Hint {
   return { __viz: "graph", adj };
+}
+
+export function text(value: string, opts?: { line?: number }): Hint {
+  return { __viz: "text", value, line: opts?.line };
+}
+
+export function tally(data: unknown, opts?: { mark?: (string | number)[] }): Hint {
+  return { __viz: "tally", data, mark: opts?.mark ?? [] };
 }
 
 function fmt(v: unknown): string {
