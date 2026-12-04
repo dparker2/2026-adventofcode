@@ -1,0 +1,51 @@
+export type Coord = string | [number, number] | { x: number; y: number };
+
+export type Hint =
+  | { __viz: "grid"; cells: unknown; marks: Record<string, unknown> }
+  | { __viz: "points"; coords: unknown }
+  | { __viz: "graph"; adj: unknown };
+
+export type SinkEvent =
+  | { type: "frame"; state: Record<string, unknown>; logs: string[] }
+  | { type: "log"; line: string };
+
+const pendingLogs: string[] = [];
+
+function sink(): ((e: SinkEvent) => void) | undefined {
+  return (globalThis as { __vizSink?: (e: SinkEvent) => void }).__vizSink;
+}
+
+export function frame(state: Record<string, unknown>): void {
+  const s = sink();
+  if (!s) {
+    pendingLogs.length = 0;
+    return;
+  }
+  s({ type: "frame", state: structuredClone(state), logs: pendingLogs.splice(0) });
+}
+
+export function log(...args: unknown[]): void {
+  const line = args.map(fmt).join(" ");
+  pendingLogs.push(line);
+  const s = sink();
+  if (s) s({ type: "log", line });
+}
+
+export function grid(cells: unknown, opts?: { marks?: Record<string, unknown> }): Hint {
+  return { __viz: "grid", cells, marks: opts?.marks ?? {} };
+}
+
+export function points(coords: unknown): Hint {
+  return { __viz: "points", coords };
+}
+
+export function graph(adj: unknown): Hint {
+  return { __viz: "graph", adj };
+}
+
+function fmt(v: unknown): string {
+  if (typeof v === "string") return v;
+  if (v instanceof Map) return `Map(${v.size}) ${JSON.stringify(Object.fromEntries(v))}`;
+  if (v instanceof Set) return `Set(${v.size}) ${JSON.stringify([...v])}`;
+  return JSON.stringify(v) ?? String(v);
+}
