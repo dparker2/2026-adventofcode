@@ -195,6 +195,31 @@ body::before {
   }
 }
 
+.ring-needle {
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+  transition: transform 0.2s ease;
+}
+.ring-at {
+  filter: drop-shadow(0 0 6px rgba(242, 193, 78, 0.75));
+}
+.ring-mark {
+  fill: none;
+  stroke: #f2c14e;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  animation: ring-mark-pulse 1.6s ease-in-out infinite;
+}
+@keyframes ring-mark-pulse {
+  0%,
+  100% {
+    stroke-opacity: 0.45;
+  }
+  50% {
+    stroke-opacity: 1;
+  }
+}
+
 .txt-line {
   display: flex;
 }

@@ -1,4 +1,4 @@
-export type Shape = "grid" | "points" | "graph" | "number" | "bars" | "text" | "tally" | "table" | "json";
+export type Shape = "grid" | "points" | "graph" | "number" | "bars" | "text" | "tally" | "table" | "ring" | "json";
 
 const coordRe = /^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/;
 
@@ -72,6 +72,8 @@ export function detect(value: unknown): Shape {
     if (hint === "points") return "points";
     if (hint === "text") return "text";
     if (hint === "tally") return "tally";
+    if (hint === "ring") return "ring";
+    if (hint === "num") return "number";
     return "graph";
   }
   if (typeof value === "number" || typeof value === "bigint") return "number";

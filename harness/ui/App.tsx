@@ -26,8 +26,7 @@ export default function App() {
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(2);
-  const [scrubbed, setScrubbed] = useState(false);
-  const [stars, setStars] = useState<Record<string, boolean>>({});
+  const [scrubbed, setScrubbed] = useState(true);
 
   const workerRef = useRef<Worker | null>(null);
   const framesRef = useRef<Frame[]>([]);
@@ -47,7 +46,7 @@ export default function App() {
     setAnswer(null);
     setError(null);
     setIdx(0);
-    setScrubbed(false);
+    setScrubbed(true);
     setPlaying(false);
     if (!day || !meta || !implemented || realEmpty) {
       setRunning(false);
@@ -72,9 +71,6 @@ export default function App() {
       if (m.type === "done") {
         setAnswer(m.answer);
         setMs(m.ms);
-        if (expected !== undefined && String(m.answer) === String(expected)) {
-          setStars((s) => ({ ...s, [day]: true }));
-        }
       } else {
         setError({ message: m.message, stack: m.stack });
       }
@@ -261,7 +257,6 @@ export default function App() {
                 }`}
               >
                 {d}
-                {stars[d] && <span className="absolute -right-0.5 -top-1 text-[10px]">⭐</span>}
               </button>
             ))}
           </div>
@@ -280,7 +275,7 @@ export default function App() {
             <Empty title={`part ${part} not implemented`} sub={`export function part${part}(input) in solutions/day${day}.ts`} />
           ) : realEmpty ? (
             <Empty title={`inputs/day${day}.txt is empty`} sub="paste your puzzle input into the file" />
-          ) : frames.length === 0 && !running && !error ? (
+          ) : frames.length === 0 && logs.length === 0 && !running && !error ? (
             <Empty title="no frames" sub="call snapshot({ ... }) from your solution to visualize it" />
           ) : (
             <div className="grid auto-rows-[170px] grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3 [grid-auto-flow:dense]">

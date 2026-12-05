@@ -1,4 +1,4 @@
-export default function Value({ value, history }: { value: number | bigint; history: unknown[] }) {
+export default function Value({ value, history, chart }: { value: number | bigint; history: unknown[]; chart: boolean }) {
   const series = history.filter((v): v is number | bigint => typeof v === "number" || typeof v === "bigint").map(Number);
   const w = 260;
   const h = 44;
@@ -14,7 +14,7 @@ export default function Value({ value, history }: { value: number | bigint; hist
   return (
     <div className="flex h-full flex-col justify-between">
       <div className="truncate font-mono text-3xl font-semibold text-gold-400">{String(value)}</div>
-      {path && (
+      {chart && path && (
         <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="h-11 w-full">
           <path d={path} fill="none" stroke="#4fae85" strokeWidth={1.6} />
         </svg>

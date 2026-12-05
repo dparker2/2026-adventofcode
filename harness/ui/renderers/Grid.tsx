@@ -101,12 +101,28 @@ export default function Grid({ cells, prev, marks }: { cells: Cells; prev?: Cell
       }
       void name;
     });
+    if (s >= 12) {
+      ctx.font = `${Math.floor(s * 0.55)}px "JetBrains Mono", monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = Math.max(2, s * 0.09);
+      ctx.strokeStyle = "rgba(6,11,22,0.9)";
+      ctx.fillStyle = "#e8f2f7";
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < (cells[y] as unknown[]).length; x++) {
+          const v = at(x, y);
+          if (typeof v !== "string" || v.length !== 1 || "#. ".includes(v)) continue;
+          ctx.strokeText(v, ox + (x + 0.5) * s, oy + (y + 0.5) * s);
+          ctx.fillText(v, ox + (x + 0.5) * s, oy + (y + 0.5) * s);
+        }
+      }
+    }
     if (glow.current.size > 0) raf.current = requestAnimationFrame(draw);
   };
 
   const fit = () => {
     if (cols === 0 || size.w === 0) return;
-    const s = Math.min(size.w / cols, size.h / rows) * 0.96;
+    const s = Math.min(size.w / cols, size.h / rows, 48) * 0.96;
     view.current = { s, ox: (size.w - cols * s) / 2, oy: (size.h - rows * s) / 2, fitted: true };
   };
 

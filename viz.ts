@@ -5,7 +5,9 @@ export type Hint =
   | { __viz: "points"; coords: unknown }
   | { __viz: "graph"; adj: unknown }
   | { __viz: "text"; value: string; line?: number }
-  | { __viz: "tally"; data: unknown; mark: (string | number)[] };
+  | { __viz: "tally"; data: unknown; mark: (string | number)[] }
+  | { __viz: "ring"; items: unknown[]; at?: number; mark: number[]; colors: string[] }
+  | { __viz: "num"; value: number | bigint; chart: boolean };
 
 export type SinkEvent =
   | { type: "frame"; state: Record<string, unknown>; logs: string[] }
@@ -51,6 +53,14 @@ export function text(value: string, opts?: { line?: number }): Hint {
 
 export function tally(data: unknown, opts?: { mark?: (string | number)[] }): Hint {
   return { __viz: "tally", data, mark: opts?.mark ?? [] };
+}
+
+export function ring(items: unknown[], opts?: { at?: number; mark?: number[]; colors?: string[] }): Hint {
+  return { __viz: "ring", items, at: opts?.at, mark: opts?.mark ?? [], colors: opts?.colors ?? [] };
+}
+
+export function num(value: number | bigint, opts?: { chart?: boolean }): Hint {
+  return { __viz: "num", value, chart: opts?.chart ?? true };
 }
 
 function fmt(v: unknown): string {

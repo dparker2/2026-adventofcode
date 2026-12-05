@@ -51,8 +51,12 @@ whitespace trimmed (`trimEnd()`), for both examples and real input.
 - `graph(adj)` — hint: render as a force-directed graph.
 - `text(value, { line })` — hint: render text with line numbers, highlighting
   and auto-scrolling to `line` (0-based).
+- `ring(items, { at, mark, colors })` — hint: render items on a circle with a
+  cursor needle at index `at`, gold-outlined `mark` indices, optional fills.
 - `tally(data, { mark })` — hint: render as a tally, with the bars for the keys
   in `mark` highlighted gold.
+- `num(value, { chart })` — hint: render a number; `chart: false` hides the
+  sparkline.
 
 Coordinates are `"x,y"` strings, `[x, y]` tuples, or `{ x, y }` objects
 (x = column, y = row). With no UI running (e.g. `bun run solve`), `snapshot()`
@@ -67,7 +71,8 @@ and `log()` are no-ops.
 | `Map` or object of `key → key[]` (`graph()`)     | d3-force graph                                |
 | `Map`/object/`[key, number][]` of `key → number` | tally — horizontal bar chart race, bars slide as ranks change (`tally()` hint marks keys) |
 | array of objects sharing the same keys           | compact table, changed cells highlighted      |
-| `number` / `bigint`                              | big value + sparkline over all frames        |
+| `ring()` hint only                               | circle of items with a cursor needle, gold-pulsed marks, optional colors |
+| `number` / `bigint` (or `num()` hint)            | big value + sparkline over all frames (`num(v, { chart: false })` hides it) |
 | `number[]`                                       | bar chart                                    |
 | `string` (`text()` hint adds a line cursor)      | monospace text                               |
 | anything else                                    | collapsible JSON tree, changes highlighted   |

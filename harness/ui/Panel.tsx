@@ -7,6 +7,7 @@ import Bars from "./renderers/Bars";
 import Text from "./renderers/Text";
 import Tally from "./renderers/Tally";
 import Table from "./renderers/Table";
+import Ring from "./renderers/Ring";
 import Json from "./renderers/Json";
 
 type Hint = {
@@ -15,10 +16,14 @@ type Hint = {
   coords?: unknown;
   adj?: unknown;
   marks?: Record<string, unknown>;
-  value?: string;
+  value?: unknown;
   line?: number;
+  chart?: boolean;
   data?: unknown;
   mark?: (string | number)[];
+  items?: unknown[];
+  at?: number;
+  colors?: string[];
 };
 
 function unwrap(value: unknown): unknown {
@@ -27,7 +32,9 @@ function unwrap(value: unknown): unknown {
     if (h.__viz === "grid") return h.cells;
     if (h.__viz === "points") return h.coords;
     if (h.__viz === "text") return h.value;
+    if (h.__viz === "num") return h.value;
     if (h.__viz === "tally") return h.data;
+    if (h.__viz === "ring") return h.items;
     return h.adj;
   }
   return value;
@@ -37,17 +44,18 @@ export default function Panel({ name, value, prev, history }: { name: string; va
   const shape = detect(value);
   const h = typeof value === "object" && value !== null && "__viz" in value ? (value as Hint) : undefined;
   const big = shape === "grid" || shape === "graph" || shape === "points";
-  const tall = shape === "tally" || (shape === "text" && h !== undefined);
+  const tall = shape === "tally" || shape === "ring" || (shape === "text" && h !== undefined);
 
   let body: React.ReactNode;
   if (shape === "grid") body = <Grid cells={unwrap(value) as string[]} prev={unwrap(prev) as string[]} marks={h?.marks} />;
   else if (shape === "points") body = <Points coords={unwrap(value)} />;
   else if (shape === "graph") body = <Graph adj={unwrap(value)} />;
-  else if (shape === "number") body = <Value value={value as number} history={history} />;
+  else if (shape === "number") body = <Value value={unwrap(value) as number} history={history.map(unwrap)} chart={h?.chart ?? true} />;
   else if (shape === "bars") body = <Bars values={value as number[]} />;
   else if (shape === "tally") body = <Tally data={unwrap(value)} prev={unwrap(prev)} mark={h?.mark ?? []} />;
   else if (shape === "table") body = <Table rows={value as Record<string, unknown>[]} prev={prev} />;
   else if (shape === "text") body = <Text value={unwrap(value) as string} numbered={h !== undefined} line={h?.line} />;
+  else if (shape === "ring") body = <Ring items={h?.items ?? []} at={h?.at} mark={(h?.mark ?? []) as number[]} colors={h?.colors ?? []} />;
   else body = <Json value={value} prev={prev} />;
 
   return (
