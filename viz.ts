@@ -1,7 +1,7 @@
 export type Coord = string | [number, number] | { x: number; y: number };
 
 export type Hint =
-  | { __viz: "grid"; cells: unknown; marks: Record<string, unknown> }
+  | { __viz: "grid"; cells: unknown; marks: Record<string, unknown>; colors: Record<string, string | undefined> }
   | { __viz: "points"; coords: unknown }
   | { __viz: "graph"; adj: unknown }
   | { __viz: "text"; value: string; line?: number }
@@ -10,13 +10,65 @@ export type Hint =
   | { __viz: "num"; value: number | bigint; chart: boolean };
 
 export type SinkEvent =
-  | { type: "frame"; state: Record<string, unknown>; logs: string[] }
+  | { type: "frame"; state: unknown; logs: string[] }
   | { type: "log"; line: string };
+
+export const SAME = "\u0000same";
+
+let prevState: Record<string, unknown> | undefined;
 
 const pendingLogs: string[] = [];
 
 function sink(): ((e: SinkEvent) => void) | undefined {
   return (globalThis as { __vizSink?: (e: SinkEvent) => void }).__vizSink;
+}
+
+function share(next: unknown, prev: unknown): [unknown, unknown] {
+  if (typeof next !== "object" || next === null) {
+    if (next === prev || (Number.isNaN(next) && Number.isNaN(prev))) return [SAME, next];
+    return [next, next];
+  }
+  if (Array.isArray(next)) {
+    const p = Array.isArray(prev) ? prev : undefined;
+    const enc: unknown[] = [];
+    const clone: unknown[] = [];
+    let same = p !== undefined && p.length === next.length;
+    for (let i = 0; i < next.length; i++) {
+      const present = i in next;
+      if (present !== (p !== undefined && i in p)) same = false;
+      if (!present) continue;
+      const [e, c] = share(next[i], p?.[i]);
+      if (e !== SAME) same = false;
+      enc[i] = e;
+      clone[i] = c;
+    }
+    if (same) return [SAME, prev];
+    return [enc, clone];
+  }
+  const proto = Object.getPrototypeOf(next);
+  if (proto !== Object.prototype && proto !== null) {
+    const c = structuredClone(next);
+    return [c, c];
+  }
+  const p =
+    prev !== null &&
+    typeof prev === "object" &&
+    !Array.isArray(prev) &&
+    (Object.getPrototypeOf(prev) === Object.prototype || Object.getPrototypeOf(prev) === null)
+      ? (prev as Record<string, unknown>)
+      : undefined;
+  const keys = Object.keys(next as Record<string, unknown>);
+  let same = p !== undefined && keys.length === Object.keys(p).length && keys.every((k) => k in p);
+  const enc: Record<string, unknown> = {};
+  const clone: Record<string, unknown> = {};
+  for (const k of keys) {
+    const [e, c] = share((next as Record<string, unknown>)[k], p?.[k]);
+    if (e !== SAME) same = false;
+    enc[k] = e;
+    clone[k] = c;
+  }
+  if (same) return [SAME, prev];
+  return [enc, clone];
 }
 
 export function snapshot(state: Record<string, unknown>): void {
@@ -25,7 +77,9 @@ export function snapshot(state: Record<string, unknown>): void {
     pendingLogs.length = 0;
     return;
   }
-  s({ type: "frame", state: structuredClone(state), logs: pendingLogs.splice(0) });
+  const [enc, clone] = share(state, prevState);
+  prevState = clone as Record<string, unknown>;
+  s({ type: "frame", state: enc, logs: pendingLogs.splice(0) });
 }
 
 export function log(...args: unknown[]): void {
@@ -35,8 +89,8 @@ export function log(...args: unknown[]): void {
   if (s) s({ type: "log", line });
 }
 
-export function grid(cells: unknown, opts?: { marks?: Record<string, unknown> }): Hint {
-  return { __viz: "grid", cells, marks: opts?.marks ?? {} };
+export function grid(cells: unknown, opts?: { marks?: Record<string, unknown>; colors?: Record<string, string | undefined> }): Hint {
+  return { __viz: "grid", cells, marks: opts?.marks ?? {}, colors: opts?.colors ?? {} };
 }
 
 export function points(coords: unknown): Hint {
@@ -60,7 +114,7 @@ export function ring(items: unknown[], opts?: { at?: number; mark?: number[]; co
 }
 
 export function num(value: number | bigint, opts?: { chart?: boolean }): Hint {
-  return { __viz: "num", value, chart: opts?.chart ?? true };
+  return { __viz: "num", value, chart: opts?.chart ?? false };
 }
 
 function fmt(v: unknown): string {

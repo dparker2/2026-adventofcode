@@ -33,7 +33,18 @@ function cellColor(v: unknown, min: number, max: number): string {
   return "#16233d";
 }
 
-export default function Grid({ cells, prev, marks }: { cells: Cells; prev?: Cells; marks?: Record<string, unknown> }) {
+export default function Grid({
+  cells,
+  prev,
+  marks,
+  colors,
+}: {
+  cells: Cells;
+  prev?: Cells;
+  marks?: Record<string, unknown>;
+  colors?: Record<string, string | undefined>;
+}) {
+  const markColor = (name: string, i: number) => colors?.[name] ?? MARK_COLORS[i % MARK_COLORS.length];
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const view = useRef({ s: 1, ox: 0, oy: 0, fitted: false });
@@ -89,7 +100,7 @@ export default function Grid({ cells, prev, marks }: { cells: Cells; prev?: Cell
     }
     const markEntries = Object.entries(marks ?? {});
     markEntries.forEach(([name, val], i) => {
-      const color = MARK_COLORS[i % MARK_COLORS.length];
+      const color = markColor(name, i);
       const pts = coordList(val);
       ctx.fillStyle = color;
       ctx.strokeStyle = color;
@@ -99,7 +110,6 @@ export default function Grid({ cells, prev, marks }: { cells: Cells; prev?: Cell
         ctx.arc(ox + (x + 0.5) * s, oy + (y + 0.5) * s, Math.min(r, s * 0.48), 0, Math.PI * 2);
         ctx.fill();
       }
-      void name;
     });
     if (s >= 12) {
       ctx.font = `${Math.floor(s * 0.55)}px "JetBrains Mono", monospace`;
@@ -199,7 +209,7 @@ export default function Grid({ cells, prev, marks }: { cells: Cells; prev?: Cell
         <div className="absolute right-2 top-2 flex flex-col gap-1 rounded-lg bg-ink-950/80 px-2 py-1.5 backdrop-blur">
           {markEntries.map(([name, val], i) => (
             <div key={name} className="flex items-center gap-1.5 text-[10px] font-mono text-frost-200">
-              <span className="h-2 w-2 rounded-full" style={{ background: MARK_COLORS[i % MARK_COLORS.length] }} />
+              <span className="h-2 w-2 rounded-full" style={{ background: markColor(name, i) }} />
               {name}
               <span className="text-frost-400/70">{coordList(val).length}</span>
             </div>

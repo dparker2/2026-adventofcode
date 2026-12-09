@@ -45,8 +45,10 @@ whitespace trimmed (`trimEnd()`), for both examples and real input.
 
 - `snapshot(state)` — record one step. Each key of `state` gets its own panel.
 - `log(...args)` — appends to the log panel, attached to the next frame.
-- `grid(cells, { marks })` — hint: render as a grid. `marks` maps a name to a
-  coord or coord collection, layered on top in distinct colors.
+- `grid(cells, { marks, colors })` — hint: render as a grid. `marks` maps a name
+  to a coord or coord collection, layered on top in distinct colors. `colors`
+  maps a mark name to any CSS color to override its default; `undefined` keeps
+  the default.
 - `points(coords)` — hint: render as a scatter plot.
 - `graph(adj)` — hint: render as a force-directed graph.
 - `text(value, { line })` — hint: render text with line numbers, highlighting
@@ -55,8 +57,8 @@ whitespace trimmed (`trimEnd()`), for both examples and real input.
   cursor needle at index `at`, gold-outlined `mark` indices, optional fills.
 - `tally(data, { mark })` — hint: render as a tally, with the bars for the keys
   in `mark` highlighted gold.
-- `num(value, { chart })` — hint: render a number; `chart: false` hides the
-  sparkline.
+- `num(value, { chart })` — hint: render a number; `chart: true` adds a
+  sparkline over all frames.
 
 Coordinates are `"x,y"` strings, `[x, y]` tuples, or `{ x, y }` objects
 (x = column, y = row). With no UI running (e.g. `bun run solve`), `snapshot()`
@@ -72,7 +74,7 @@ and `log()` are no-ops.
 | `Map`/object/`[key, number][]` of `key → number` | tally — horizontal bar chart race, bars slide as ranks change (`tally()` hint marks keys) |
 | array of objects sharing the same keys           | compact table, changed cells highlighted      |
 | `ring()` hint only                               | circle of items with a cursor needle, gold-pulsed marks, optional colors |
-| `number` / `bigint` (or `num()` hint)            | big value + sparkline over all frames (`num(v, { chart: false })` hides it) |
+| `number` / `bigint` (or `num()` hint)            | big value (`num(v, { chart: true })` adds a sparkline over all frames) |
 | `number[]`                                       | bar chart                                    |
 | `string` (`text()` hint adds a line cursor)      | monospace text                               |
 | anything else                                    | collapsible JSON tree, changes highlighted   |

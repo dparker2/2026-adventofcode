@@ -1,6 +1,23 @@
 import { useEffect, useRef, useState } from "react";
+import { SAME } from "../../viz";
 import Panel from "./Panel";
 import Scrubber from "./Scrubber";
+
+function decode(enc: unknown, prev: unknown): unknown {
+  if (enc === SAME) return prev;
+  if (Array.isArray(enc)) {
+    return enc.map((e, i) => decode(e, Array.isArray(prev) ? prev[i] : undefined));
+  }
+  if (typeof enc === "object" && enc !== null) {
+    const proto = Object.getPrototypeOf(enc);
+    if (proto !== Object.prototype && proto !== null) return enc;
+    const p = prev !== null && typeof prev === "object" ? (prev as Record<string, unknown>) : undefined;
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(enc)) out[k] = decode(v, p?.[k]);
+    return out;
+  }
+  return enc;
+}
 
 type Frame = { state: Record<string, unknown>; logs: string[] };
 type LogEntry = { frame: number; line: string };
@@ -60,7 +77,7 @@ export default function App() {
       if (m.type === "frames") {
         for (const ev of m.frames) {
           if (ev.type === "log") logsRef.current.push({ frame: framesRef.current.length, line: ev.line });
-          else framesRef.current.push({ state: ev.state, logs: ev.logs });
+          else framesRef.current.push({ state: decode(ev.state, framesRef.current.at(-1)?.state ?? {}) as Record<string, unknown>, logs: ev.logs });
         }
         setFrames([...framesRef.current]);
         setLogs([...logsRef.current]);
