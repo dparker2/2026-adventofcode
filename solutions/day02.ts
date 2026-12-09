@@ -1,6 +1,7 @@
 import { snapshot, tally, text, log, grid, ring, num } from "../viz";
 
 const waypoints = "roygbv";
+const ordered = "rvbgyo";
 
 export const examples = [
   { input: "obbvb", part1: 16 },
@@ -45,5 +46,10 @@ export function part1(input: string) {
 }
 
 export function part2(input: string) {
-  // TODO
+  const sorted = input
+    .split("")
+    .sort((a, b) => ordered.indexOf(a) - ordered.indexOf(b))
+    .join("");
+  log("sorted", sorted);
+  return part1(sorted);
 }
