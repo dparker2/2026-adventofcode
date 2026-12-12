@@ -16,6 +16,7 @@ type Hint = {
   coords?: unknown;
   adj?: unknown;
   marks?: Record<string, unknown>;
+  lines?: Record<string, unknown>;
   value?: unknown;
   line?: number;
   chart?: boolean;
@@ -47,7 +48,7 @@ export default function Panel({ name, value, prev, history }: { name: string; va
   const tall = shape === "tally" || shape === "ring" || (shape === "text" && h !== undefined);
 
   let body: React.ReactNode;
-  if (shape === "grid") body = <Grid cells={unwrap(value) as string[]} prev={unwrap(prev) as string[]} marks={h?.marks} colors={h?.colors as Record<string, string | undefined> | undefined} />;
+  if (shape === "grid") body = <Grid cells={unwrap(value) as string[]} prev={unwrap(prev) as string[]} marks={h?.marks} lines={h?.lines} colors={h?.colors as Record<string, string | undefined> | undefined} />;
   else if (shape === "points") body = <Points coords={unwrap(value)} />;
   else if (shape === "graph") body = <Graph adj={unwrap(value)} />;
   else if (shape === "number") body = <Value value={unwrap(value) as number} history={history.map(unwrap)} chart={h?.chart ?? false} />;
@@ -60,7 +61,7 @@ export default function Panel({ name, value, prev, history }: { name: string; va
 
   return (
     <section
-      className={`glass flex min-h-0 flex-col p-3 ${big ? "md:col-span-2 md:row-span-2" : tall ? "md:row-span-2" : ""}`}
+      className={`glass flex min-h-0 flex-col p-3 ${big ? "md:col-span-2 md:row-span-4" : tall ? "md:row-span-2" : ""}`}
     >
       <header className="mb-2 flex items-center gap-2">
         <h3 className="truncate font-mono text-xs font-medium text-frost-100">{name}</h3>

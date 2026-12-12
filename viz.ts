@@ -1,7 +1,13 @@
 export type Coord = string | [number, number] | { x: number; y: number };
 
 export type Hint =
-  | { __viz: "grid"; cells: unknown; marks: Record<string, unknown>; colors: Record<string, string | undefined> }
+  | {
+      __viz: "grid";
+      cells: unknown;
+      marks: Record<string, unknown>;
+      lines: Record<string, unknown>;
+      colors: Record<string, string | undefined>;
+    }
   | { __viz: "points"; coords: unknown }
   | { __viz: "graph"; adj: unknown }
   | { __viz: "text"; value: string; line?: number }
@@ -89,8 +95,11 @@ export function log(...args: unknown[]): void {
   if (s) s({ type: "log", line });
 }
 
-export function grid(cells: unknown, opts?: { marks?: Record<string, unknown>; colors?: Record<string, string | undefined> }): Hint {
-  return { __viz: "grid", cells, marks: opts?.marks ?? {}, colors: opts?.colors ?? {} };
+export function grid(
+  cells: unknown,
+  opts?: { marks?: Record<string, unknown>; lines?: Record<string, unknown>; colors?: Record<string, string | undefined> },
+): Hint {
+  return { __viz: "grid", cells, marks: opts?.marks ?? {}, lines: opts?.lines ?? {}, colors: opts?.colors ?? {} };
 }
 
 export function points(coords: unknown): Hint {

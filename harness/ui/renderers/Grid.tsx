@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { coordList } from "../shape";
+import { coordList, segmentList } from "../shape";
 
 type Cells = string[] | unknown[][];
 
@@ -37,11 +37,13 @@ export default function Grid({
   cells,
   prev,
   marks,
+  lines,
   colors,
 }: {
   cells: Cells;
   prev?: Cells;
   marks?: Record<string, unknown>;
+  lines?: Record<string, unknown>;
   colors?: Record<string, string | undefined>;
 }) {
   const markColor = (name: string, i: number) => colors?.[name] ?? MARK_COLORS[i % MARK_COLORS.length];
@@ -99,6 +101,18 @@ export default function Grid({
       ctx.fillRect(ox + x * s, oy + y * s, Math.ceil(s), Math.ceil(s));
     }
     const markEntries = Object.entries(marks ?? {});
+    const lineEntries = Object.entries(lines ?? {});
+    lineEntries.forEach(([name, val], j) => {
+      ctx.strokeStyle = markColor(name, markEntries.length + j);
+      ctx.lineWidth = Math.max(1.5, s * 0.15);
+      ctx.lineCap = "round";
+      for (const [[ax, ay], [bx, by]] of segmentList(val)) {
+        ctx.beginPath();
+        ctx.moveTo(ox + (ax + 0.5) * s, oy + (ay + 0.5) * s);
+        ctx.lineTo(ox + (bx + 0.5) * s, oy + (by + 0.5) * s);
+        ctx.stroke();
+      }
+    });
     markEntries.forEach(([name, val], i) => {
       const color = markColor(name, i);
       const pts = coordList(val);
@@ -192,6 +206,7 @@ export default function Grid({
   };
 
   const markEntries = Object.entries(marks ?? {});
+  const lineEntries = Object.entries(lines ?? {});
   return (
     <div ref={wrapRef} className="relative h-full w-full overflow-hidden rounded-lg bg-ink-950/60">
       <canvas
@@ -205,13 +220,20 @@ export default function Grid({
         onPointerMove={onMove}
         onPointerUp={() => (drag.current = null)}
       />
-      {markEntries.length > 0 && (
+      {markEntries.length + lineEntries.length > 0 && (
         <div className="absolute right-2 top-2 flex flex-col gap-1 rounded-lg bg-ink-950/80 px-2 py-1.5 backdrop-blur">
           {markEntries.map(([name, val], i) => (
             <div key={name} className="flex items-center gap-1.5 text-[10px] font-mono text-frost-200">
               <span className="h-2 w-2 rounded-full" style={{ background: markColor(name, i) }} />
               {name}
               <span className="text-frost-400/70">{coordList(val).length}</span>
+            </div>
+          ))}
+          {lineEntries.map(([name, val], j) => (
+            <div key={name} className="flex items-center gap-1.5 text-[10px] font-mono text-frost-200">
+              <span className="h-0.5 w-3 rounded-full" style={{ background: markColor(name, markEntries.length + j) }} />
+              {name}
+              <span className="text-frost-400/70">{segmentList(val).length}</span>
             </div>
           ))}
         </div>

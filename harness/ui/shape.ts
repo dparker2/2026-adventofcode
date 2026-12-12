@@ -29,6 +29,16 @@ export function coordList(v: unknown): [number, number][] {
   return [];
 }
 
+export function segmentList(v: unknown): [[number, number], [number, number]][] {
+  if (Array.isArray(v) && v.length === 2 && isCoord(v[0]) && isCoord(v[1])) {
+    return [[toXY(v[0]), toXY(v[1])]];
+  }
+  if (Array.isArray(v)) {
+    return v.map((s) => [toXY((s as unknown[])[0]), toXY((s as unknown[])[1])]);
+  }
+  return [];
+}
+
 function isGridRows(v: unknown[]): boolean {
   if (v.length < 2) return false;
   if (!v.every((s) => typeof s === "string")) return false;

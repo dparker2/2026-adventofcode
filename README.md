@@ -45,10 +45,11 @@ whitespace trimmed (`trimEnd()`), for both examples and real input.
 
 - `snapshot(state)` — record one step. Each key of `state` gets its own panel.
 - `log(...args)` — appends to the log panel, attached to the next frame.
-- `grid(cells, { marks, colors })` — hint: render as a grid. `marks` maps a name
-  to a coord or coord collection, layered on top in distinct colors. `colors`
-  maps a mark name to any CSS color to override its default; `undefined` keeps
-  the default.
+- `grid(cells, { marks, lines, colors })` — hint: render as a grid. `marks`
+  maps a name to a coord or coord collection, layered on top in distinct
+  colors. `lines` maps a name to one `[a, b]` segment or a list of them, drawn
+  cell-center to cell-center; `colors` applies to them too, mapping any layer
+  name to a CSS color (`undefined` keeps the default).
 - `points(coords)` — hint: render as a scatter plot.
 - `graph(adj)` — hint: render as a force-directed graph.
 - `text(value, { line })` — hint: render text with line numbers, highlighting
