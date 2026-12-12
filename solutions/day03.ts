@@ -1,60 +1,4 @@
-import { snapshot, tally, text, log, grid, ring, num } from "../viz";
-import { combinations } from "./util";
-
-export const examples = [
-  {
-    input: [
-      "#...#", // comment for formatting alignment
-      ".....",
-      ".....",
-      ".....",
-      "#...#",
-    ].join("\n"),
-    part1: 1,
-  },
-  {
-    input: [
-      "#.#.#", // comment for formatting alignment
-      ".....",
-      "#.#.#",
-      ".....",
-      "#.#.#",
-    ].join("\n"),
-    part1: 5,
-  },
-  {
-    input: [
-      "#...#..", // comment for formatting alignment
-      ".......",
-      "..#...#",
-      ".......",
-      "#...#..",
-      ".......",
-      "..#...#",
-    ].join("\n"),
-    part1: 2,
-  },
-  {
-    input: [
-      "..#..", // comment for formatting alignment
-      ".....",
-      "#...#",
-      ".....",
-      "..#..",
-    ].join("\n"),
-    part2: 1,
-  },
-  {
-    input: [
-      "#.###", // comment for formatting alignment
-      ".##.#",
-      "##.##",
-      ".#.#.",
-      ".##.#",
-    ].join("\n"),
-    part2: 5,
-  },
-];
+import { snapshot, grid } from "../viz";
 
 type Point = {
   x: number;
@@ -128,3 +72,58 @@ export function part1(input: string) {
 export function part2(input: string) {
   return solve(input, true);
 }
+
+export const examples = [
+  {
+    input: [
+      "#...#", // comment for formatting alignment
+      ".....",
+      ".....",
+      ".....",
+      "#...#",
+    ].join("\n"),
+    part1: 1,
+  },
+  {
+    input: [
+      "#.#.#", // comment for formatting alignment
+      ".....",
+      "#.#.#",
+      ".....",
+      "#.#.#",
+    ].join("\n"),
+    part1: 5,
+  },
+  {
+    input: [
+      "#...#..", // comment for formatting alignment
+      ".......",
+      "..#...#",
+      ".......",
+      "#...#..",
+      ".......",
+      "..#...#",
+    ].join("\n"),
+    part1: 2,
+  },
+  {
+    input: [
+      "..#..", // comment for formatting alignment
+      ".....",
+      "#...#",
+      ".....",
+      "..#..",
+    ].join("\n"),
+    part2: 1,
+  },
+  {
+    input: [
+      "#.###", // comment for formatting alignment
+      ".##.#",
+      "##.##",
+      ".#.#.",
+      ".##.#",
+    ].join("\n"),
+    part2: 5,
+  },
+];
